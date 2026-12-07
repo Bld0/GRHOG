@@ -7,6 +7,7 @@ import {
   IconAlertTriangle,
   IconArrowLeft,
   IconEdit,
+  IconRecycle,
   IconTrash
 } from '@tabler/icons-react';
 
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import PageContainer from '@/components/layout/page-container';
 import { useRolePermissions } from '@/hooks/use-role-permissions';
+import { markBinEmpty } from '@/lib/api';
 
 import { BinBatteryHistory } from './bin-battery-history';
 import { BinClearingHistory } from './bin-clearing-history';
@@ -36,10 +38,34 @@ interface BinDetailViewProps {
  */
 export function BinDetailView({ id }: BinDetailViewProps) {
   const router = useRouter();
-  const { canPerformAction } = useRolePermissions();
+  const { canPerformAction, isSuperAdmin } = useRolePermissions();
   const { bin, clearings, loading, error, refetch } = useBinDetail(id);
   const [editingBin, setEditingBin] = useState<BinDetail | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [markingEmpty, setMarkingEmpty] = useState(false);
+
+  // Мэдрэгч хоосон савыг дүүрэн гэж буруу заасан үед. Зөвхөн DB-г засна —
+  // савны хаалгыг firmware өөрийн мэдрэгчээр шийддэг тул нээхгүй.
+  const handleMarkEmpty = async () => {
+    if (!bin) return;
+    const ok = window.confirm(
+      `${bin.binName} савыг хоосолсонд тооцох уу?\n\n` +
+        'Зөвхөн системийн бүртгэл 0% болно. Савны хаалгыг сав өөрийн ' +
+        'мэдрэгчээр шийддэг тул энэ үйлдэл хаалгыг нээхгүй, мэдрэгч ' +
+        'дүүрэн гэж уншсаар байвал дараагийн уншилтаар буцаж дүүрнэ.'
+    );
+    if (!ok) return;
+    setMarkingEmpty(true);
+    try {
+      await markBinEmpty(Number(bin.id));
+      toast.success('Хоосолсонд тооцлоо');
+      refetch();
+    } catch {
+      toast.error('Хоосолсонд тооцоход алдаа гарлаа');
+    } finally {
+      setMarkingEmpty(false);
+    }
+  };
 
   if (loading) return <BinDetailSkeleton onBack={() => router.back()} />;
 
@@ -92,6 +118,17 @@ export function BinDetailView({ id }: BinDetailViewProps) {
               />
               {fillLabel(bin.fillPercentage)}
             </Badge>
+            {isSuperAdmin && bin.fillPercentage >= 90 && (
+              <Button
+                size='sm'
+                variant='outline'
+                disabled={markingEmpty}
+                onClick={handleMarkEmpty}
+              >
+                <IconRecycle className='mr-2 h-4 w-4' />
+                Хоосон болгох
+              </Button>
+            )}
             {canPerformAction('canEditBins') && (
               <Button size='sm' onClick={() => setEditingBin(bin)}>
                 <IconEdit className='mr-2 h-4 w-4' />

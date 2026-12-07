@@ -284,7 +284,10 @@ export function BinClearingHistory({ clearings }: { clearings: any[] }) {
                               {clearing.clearedByName || 'Жолооч'}
                             </div>
                             <div className='text-muted-foreground text-xs'>
-                              чип уншуулсан
+                              {/* Супер админ «Хоосон болгох»-оор үүсгэсэн мөр */}
+                              {clearing.clearedByName?.startsWith('Гараар:')
+                                ? 'админ хоосолсон'
+                                : 'чип уншуулсан'}
                             </div>
                           </div>
                         ) : (

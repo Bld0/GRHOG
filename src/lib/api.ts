@@ -171,6 +171,11 @@ export async function getArchivedBins(): Promise<ArchivedBin[]> {
   return apiClient.get<ArchivedBin[]>(`${API_ENDPOINTS.BINS}/archived`);
 }
 
+/** Мэдрэгч буруу «дүүрэн» заасан савыг гараар хоосолсонд тооцно (супер админ). */
+export async function markBinEmpty(id: number): Promise<{ message: string }> {
+  return apiClient.post<{ message: string }>(`${API_ENDPOINTS.BINS}/${id}/mark-empty`);
+}
+
 export async function restoreBin(id: number): Promise<{ message: string }> {
   return apiClient.post<{ message: string }>(`${API_ENDPOINTS.BINS}/${id}/restore`);
 }
