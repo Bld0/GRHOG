@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   IconAlertTriangle,
+  IconBatteryOff,
   IconDownload,
   IconSearch,
   IconTrash,
@@ -37,6 +38,7 @@ import { PaginationParams } from '@/hooks/use-pagination';
 import { useRolePermissions } from '@/hooks/use-role-permissions';
 import { buildFilterSearch } from '@/lib/table-filter-query';
 import { downloadXlsx } from '@/lib/export-xlsx';
+import type { ActiveFilter } from '@/components/ui/table-filter/filter-model';
 
 import AllBinsMap from '@/features/overview/components/all-bins-map';
 
@@ -44,6 +46,43 @@ import { ArchivedBinsCard } from './archived-bins-card';
 import { BinDeleteDialog } from './bin-delete-dialog';
 import { BinsGroupedStats } from './bins-grouped-stats';
 import { BinsGroupedTable } from './bins-grouped-table';
+
+/**
+ * Түргэн шүүлтүүрүүд. Босго нь backend-ийн `getBinSummary`-тай ижил
+ * (дүүрсэн ≥100%, цэнэг бага <20%) — дээрх картын тоотой таарна. Энгийн
+ * баганын шүүлтүүр шиг `activeFilters`-д орох тул Excel экспорт ч дагана.
+ */
+const QUICK_FILTERS = [
+  {
+    title: 'Дүүрсэн',
+    Icon: IconTrash,
+    summaryKey: 'full',
+    filter: {
+      id: 'quick-full',
+      field: 'storageLevelPercent',
+      operator: 'greater_than',
+      value: '99.99',
+      label: 'Дүүрсэн (100%)'
+    }
+  },
+  {
+    title: 'Цэнэг бага',
+    Icon: IconBatteryOff,
+    summaryKey: 'lowBattery',
+    filter: {
+      id: 'quick-low-battery',
+      field: 'batteryLevelPercent',
+      operator: 'less_than',
+      value: '20',
+      label: 'Цэнэг бага (<20%)'
+    }
+  }
+] as const satisfies readonly {
+  title: string;
+  Icon: typeof IconTrash;
+  summaryKey: 'full' | 'lowBattery';
+  filter: ActiveFilter;
+}[];
 
 /**
  * Дүүрэг/хороогоор бүлэглэсэн савны жагсаалт — зохицуулалт л хийнэ.
@@ -106,6 +145,26 @@ export function BinsViewGrouped() {
   useEffect(() => {
     setCurrentPage(0);
   }, [activeFilters, sortConfig, searchTerm]);
+
+  const isQuickOn = (id: string) => activeFilters.some((f) => f.id === id);
+  const toggleQuick = (quick: ActiveFilter) =>
+    setActiveFilters(
+      isQuickOn(quick.id)
+        ? activeFilters.filter((f) => f.id !== quick.id)
+        : [...activeFilters, quick]
+    );
+  const anyQuickOn = QUICK_FILTERS.some((q) => isQuickOn(q.filter.id));
+
+  // Түргэн шүүлтүүр асаалттай үед олдсон савнууд шууд харагдах ёстой —
+  // бүлгүүдийг нээнэ.
+  useEffect(() => {
+    if (!anyQuickOn || !groupedBins) return;
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      groupedBins.forEach((g: any) => next.add(`${g.khoroo}-${g.location}`));
+      return next;
+    });
+  }, [anyQuickOn, groupedBins]);
 
   const toggleGroup = (khoroo: number, location: string) => {
     const key = `${khoroo}-${location}`;
@@ -280,6 +339,20 @@ export function BinsViewGrouped() {
                   >
                     Хайх
                   </Button>
+                </div>
+
+                <div className='flex items-center gap-2'>
+                  {QUICK_FILTERS.map(({ title, Icon, summaryKey, filter }) => (
+                    <Button
+                      key={filter.id}
+                      size='sm'
+                      variant={isQuickOn(filter.id) ? 'default' : 'outline'}
+                      onClick={() => toggleQuick(filter)}
+                    >
+                      <Icon className='mr-1 h-4 w-4' />
+                      {title} ({binSummary?.[summaryKey] ?? 0})
+                    </Button>
+                  ))}
                 </div>
               </div>
               <Select
