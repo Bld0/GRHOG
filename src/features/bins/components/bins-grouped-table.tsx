@@ -61,6 +61,10 @@ export function BinsGroupedTable({
 }: BinsGroupedTableProps) {
   const router = useRouter();
 
+  // «Цэнэг бага» карт ба түргэн шүүлтүүртэй ижил босго (backend
+  // `getBinSummary`: batteryLevelPercent < 20).
+  const isLowBattery = (bin: any) => (bin.batteryLevelPercent || 0) < 20;
+
   const isGroupExpanded = (khoroo: number, location: string) =>
     expandedGroups.has(`${khoroo}-${location}`);
 
@@ -234,7 +238,11 @@ export function BinsGroupedTable({
                       group.bins.map((bin: any) => (
                         <TableRow
                           key={bin.id}
-                          className='bg-muted/20 hover:bg-muted/30 cursor-pointer'
+                          className={`cursor-pointer ${
+                            isLowBattery(bin)
+                              ? 'bg-destructive/15 hover:bg-destructive/25'
+                              : 'bg-muted/20 hover:bg-muted/30'
+                          }`}
                           onClick={() =>
                             router.push(`/dashboard/bins/${bin.id}`)
                           }
@@ -292,7 +300,11 @@ export function BinsGroupedTable({
                           </TableCell>
                           <TableCell>
                             <div className='flex items-center justify-center'>
-                              <span className='text-sm font-medium'>
+                              <span
+                                className={`text-sm font-medium ${
+                                  isLowBattery(bin) ? 'text-destructive' : ''
+                                }`}
+                              >
                                 {(bin.batteryLevelPercent || 0).toFixed(0)}%
                               </span>
                             </div>
