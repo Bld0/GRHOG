@@ -171,7 +171,14 @@ export function BinsGroupedTable({
                       <TableCell>
                         <div>
                           <div className='font-semibold'>
-                            {group.khoroo} Хороо , {group.location}
+                            {/* Хороогүй сав backend дээр 0 / "Unknown" болж ирнэ */}
+                            {group.khoroo
+                              ? `${group.khoroo} Хороо`
+                              : 'Хороо тодорхойгүй'}{' '}
+                            ,{' '}
+                            {group.location === 'Unknown'
+                              ? 'Байршил тодорхойгүй'
+                              : group.location}
                           </div>
                         </div>
                       </TableCell>

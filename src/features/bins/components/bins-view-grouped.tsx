@@ -40,6 +40,7 @@ import { downloadXlsx } from '@/lib/export-xlsx';
 
 import AllBinsMap from '@/features/overview/components/all-bins-map';
 
+import { ArchivedBinsCard } from './archived-bins-card';
 import { BinDeleteDialog } from './bin-delete-dialog';
 import { BinsGroupedStats } from './bins-grouped-stats';
 import { BinsGroupedTable } from './bins-grouped-table';
@@ -51,7 +52,7 @@ import { BinsGroupedTable } from './bins-grouped-table';
  * бүхэн 865 мөрийн нэг функц дотор байв.
  */
 export function BinsViewGrouped() {
-  const { canPerformAction, isKhorooLeader } = useRolePermissions();
+  const { canPerformAction, isKhorooLeader, isAdmin } = useRolePermissions();
   // Харагдац нь URL-д — дашбоардаас `?view=map`-аар шууд газрын зураг дээр
   // буух, буцах/дахин ачаалахад сонголт хадгалагдах хоёулаа үүнээс.
   const router = useRouter();
@@ -331,6 +332,8 @@ export function BinsViewGrouped() {
             />
           </CardContent>
         </Card>
+
+        {isAdmin && <ArchivedBinsCard onRestored={refetch} />}
           </>
         )}
       </div>

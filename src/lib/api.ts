@@ -157,6 +157,24 @@ export async function deleteBin(id: number): Promise<{ message: string }> {
   return apiClient.delete<{ message: string }>(`${API_ENDPOINTS.BINS}/${id}`);
 }
 
+export interface ArchivedBin {
+  id: number;
+  binId: string;
+  binName: string | null;
+  district: string | null;
+  khoroo: number | null;
+  location: string | null;
+  deletedAt: string;
+}
+
+export async function getArchivedBins(): Promise<ArchivedBin[]> {
+  return apiClient.get<ArchivedBin[]>(`${API_ENDPOINTS.BINS}/archived`);
+}
+
+export async function restoreBin(id: number): Promise<{ message: string }> {
+  return apiClient.post<{ message: string }>(`${API_ENDPOINTS.BINS}/${id}/restore`);
+}
+
 // Client functions
 export async function getClients(): Promise<Client[]> {
   return apiClient.get<Client[]>(API_ENDPOINTS.CLIENTS);
