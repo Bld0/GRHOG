@@ -349,9 +349,15 @@ npm start
 Set the following environment variables for production:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=https://your-api-domain.com
+BACKEND_URL=https://api.grhog.mn
+NEXT_PUBLIC_API_URL=https://api.grhog.mn
+NEXT_PUBLIC_API_BASE_URL=/api
 NODE_ENV=production
 ```
+
+Backend нь 2026-10 оноос Hostinger VPS дээр (`https://api.grhog.mn`), Railway
+биш. Vercel dashboard-ийн env нь repo-ийн `.env`-ийг дарна, тиймээс хаяг
+солиход Vercel дээр мөн солиод redeploy хийнэ.
 
 ## Troubleshooting
 
